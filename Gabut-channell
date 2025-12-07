@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gabut channell — Nonton Langsung</title>
+  <style>
+    :root{
+      --bg:#0b0b0b; /* dark */
+      --card:#121212;
+      --muted:#9aa0a6;
+      --accent:#e53935; /* merah aksen */
+      --glass: rgba(255,255,255,0.03);
+      --maxw:1100px;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,var(--bg),#070707);
+      color:#eee;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;justify-content:center;padding:28px 14px;
+    }
+    .wrap{width:100%;max-width:var(--maxw)}
+
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    .logo{width:58px;height:58px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#ff6b6b);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#111}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+    .layout{display:grid;grid-template-columns:1fr 340px;gap:20px}
+    @media (max-width:900px){.layout{grid-template-columns:1fr}}
+
+    /* video list */
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+    .card{background:var(--card);padding:10px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
+    .thumb{width:100%;aspect-ratio:16/9;background:linear-gradient(180deg,#222,#111);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
+    .meta{padding-top:8px}
+    .title{font-size:14px;margin:0 0 6px}
+    .sub{color:var(--muted);font-size:12px;margin:0}
+    .playbtn{margin-top:8px;display:inline-block;background:var(--accent);color:#111;padding:8px 12px;border-radius:8px;font-weight:600;cursor:pointer}
+
+    /* player panel */
+    .player{position:relative;width:100%;background:var(--glass);border-radius:10px;padding:14px;border:1px solid rgba(255,255,255,0.025)}
+    .player .now{font-size:14px;margin:0 0 8px}
+    .player video, .player iframe{width:100%;height:360px;border-radius:8px;background:#000}
+    @media (max-width:600px){.player video,.player iframe{height:220px}}
+
+    /* sidebar */
+    .sidebar{position:sticky;top:28px}
+    .box{background:var(--card);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02)}
+    .small{font-size:13px;color:var(--muted);margin:0}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+
+    /* empty state */
+    .empty{padding:40px;text-align:center;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">GC</div>
+      <div>
+        <h1>Gabut channell</h1>
+        <p class="lead">Web streaming sederhana — daftar video, klik & tonton langsung. Tidak perlu instal.</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main>
+        <div class="player box" id="playerBox">
+          <p class="now">Pilih video dari daftar di bawah untuk mulai menonton.</p>
+          <!-- player area will be injected here -->
+          <div id="playerArea" style="margin-top:8px"></div>
+        </div>
+
+        <section style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <h3 style="margin:0">Daftar Video</h3>
+            <small style="color:var(--muted)">Klik play untuk menonton</small>
+          </div>
+
+          <div class="grid" id="list">
+            <!-- cards injected by JS -->
+          </div>
+        </section>
+
+        <footer>Made for <strong>Gabut channell</strong>. Untuk mengganti video, lihat komentar di file.</footer>
+      </main>
+
+      <aside class="sidebar">
+        <div class="box">
+          <p class="small"><strong>Petunjuk singkat</strong></p>
+          <ol style="padding-left:18px;color:var(--muted);font-size:13px">
+            <li>Untuk menambahkan video: edit array `videos` di bagian bawah file (lihat komentar).</li>
+            <li>Mendukung: <em>mp4</em> (langsung), link YouTube (https://www.youtube.com/watch?v=...), atau embed URL.</li>
+            <li>Hosting mudah: GitHub Pages / Netlify / Vercel — upload file <code>index.html</code>.</li>
+          </ol>
+          <p class="small" style="margin-top:8px">Mau aku tambahkan videomu langsung? Kirim link video (YouTube/MP4/Drive) — aku tambahkan ke daftar.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    /*
+      INSTRUKSI PENTING (cara pakai):
+      - Untuk menambahkan video: edit array `videos` di bawah.
+      - Setiap item: { id, title, source, type }
+        - type: 'mp4' or 'youtube'
+        - source: untuk mp4 -> direct .mp4 URL; untuk youtube -> full watch URL or id
+      - Contoh: {id: 'v1', title: 'Demo', source: 'https://example.com/video.mp4', type:'mp4'}
+      - Save & upload file ini ke hosting untuk dibuka publik.
+    */
+
+    // ===== default video list. EDIT INI untuk mengganti/menambah video =====
+    const videos = [
+      // contoh format mp4
+      { id: 'v1', title: 'Contoh MP4 — ganti dengan link kamu', source: 'https://example.com/video1.mp4', type: 'mp4', desc: 'MP4 langsung (hosting atau Google Drive direct link)'} ,
+      // contoh format youtube
+      { id: 'v2', title: 'Contoh YouTube — ganti dengan link YouTube', source: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', type: 'youtube', desc: 'YouTube link (public)'}
+    ];
+
+    const listEl = document.getElementById('list');
+    const playerArea = document.getElementById('playerArea');
+    const nowEl = document.querySelector('.player .now');
+
+    function createCard(v){
+      const c = document.createElement('div'); c.className='card';
+      const thumb = document.createElement('div'); thumb.className='thumb';
+      thumb.textContent = 'Thumbnail';
+      // try to show YouTube thumbnail automatically
+      if(v.type==='youtube'){
+        const id = extractYouTubeID(v.source);
+        if(id) thumb.style.backgroundImage = `url(https://img.youtube.com/vi/${id}/hqdefault.jpg)` , thumb.style.backgroundSize='cover', thumb.textContent='';
+      }
+      const meta = document.createElement('div'); meta.className='meta';
+      const title = document.createElement('h4'); title.className='title'; title.textContent = v.title;
+      const sub = document.createElement('p'); sub.className='sub'; sub.textContent = v.desc||'';
+      const btn = document.createElement('div'); btn.className='playbtn'; btn.textContent='Play';
+      btn.onclick = ()=>playVideo(v);
+      meta.appendChild(title); meta.appendChild(sub); meta.appendChild(btn);
+      c.appendChild(thumb); c.appendChild(meta);
+      return c;
+    }
+
+    function renderList(){
+      listEl.innerHTML='';
+      if(videos.length===0){ listEl.innerHTML='<div class="empty">Belum ada video. Edit array <code>videos</code> pada file untuk menambahkan.</div>'; return }
+      videos.forEach(v=> listEl.appendChild(createCard(v)));
+    }
+
+    function clearPlayer(){ playerArea.innerHTML=''; }
+
+    function playVideo(v){
+      nowEl.textContent = 'Sekarang memutar: '+v.title;
+      clearPlayer();
+      if(v.type==='mp4'){
+        const vid = document.createElement('video'); vid.controls=true; vid.src=v.source; vid.setAttribute('playsinline',''); vid.setAttribute('webkit-playsinline',''); vid.autoplay=true;
+        playerArea.appendChild(vid);
+      } else if(v.type==='youtube'){
+        // embed iframe
+        const id = extractYouTubeID(v.source);
+        const iframe = document.createElement('iframe');
+        iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        iframe.src = id ? `https://www.youtube.com/embed/${id}?autoplay=1&controls=1` : v.source;
+        playerArea.appendChild(iframe);
+      } else {
+        playerArea.textContent = 'Tipe video tidak dikenali.'
+      }
+    }
+
+    function extractYouTubeID(url){
+      try{
+        const u = new URL(url);
+        if(u.hostname.includes('youtu.be')) return u.pathname.slice(1);
+        if(u.searchParams.get('v')) return u.searchParams.get('v');
+        // fallback: try regex
+        const m = url.match(/v=([a-zA-Z0-9_-]{6,})/); return m?m[1]:null;
+      }catch(e){
+        // maybe user passed just id
+        if(/^[a-zA-Z0-9_-]{6,}$/.test(url)) return url; return null;
+      }
+    }
+
+    // initial render
+    renderList();
+
+    // Expose simple API for future editing via console (advanced users)
+    window.GABUT = { videos, playVideo, renderList };
+  </script>
+</body>
+</html>
